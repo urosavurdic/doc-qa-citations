@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+CHAT_MODEL = os.getenv("CHAT_MODEL", "gpt-5.4-mini")
 TOP_K = 8
 
 SOFFICE_PATH = (
