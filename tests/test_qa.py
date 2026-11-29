@@ -50,6 +50,18 @@ def test_answer_maps_ids_merges_neighbours_and_drops_invalid(tmp_path):
     assert [part["citations"] for part in result["parts"]] == [[1], [2], [3], [1]]
 
 
+def test_not_found_answer_has_no_citations(tmp_path):
+    store = make_store(tmp_path)
+    _, labels = build_context(store, [(0, 0)])
+    parsed = Answer(found_in_documents=False, parts=[AnswerPart(text="Not in the documents.", sentence_ids=["S1"])])
+    result = build_answer(store, parsed, labels)
+    assert result == {
+        "found_in_documents": False,
+        "parts": [{"text": "Not in the documents.", "citations": []}],
+        "citations": [],
+    }
+
+
 def test_answer_without_valid_citations_is_not_found(tmp_path):
     store = make_store(tmp_path)
     _, labels = build_context(store, [(0, 0)])

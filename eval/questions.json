@@ -1,0 +1,80 @@
+[
+  {
+    "type": "single",
+    "question": "How many wildfires occurred in 2022, and how many acres did they burn?",
+    "expected_answer": "68,988 wildfires burned 7.6 million acres.",
+    "sources": [{"document": "crs-wildfire-statistics-2023.pdf", "pages": [1]}]
+  },
+  {
+    "type": "single",
+    "question": "What share of the acreage burned by wildfires in 2022 was on federal lands?",
+    "expected_answer": "52% (4.0 million acres), lower than the 10-year average of 64%.",
+    "sources": [{"document": "crs-wildfire-statistics-2023.pdf", "pages": [2]}]
+  },
+  {
+    "type": "single",
+    "question": "How does the report define hazardous fuels?",
+    "expected_answer": "A fuel complex defined by kind, arrangement, volume, condition, and location that presents a threat of ignition and resistance to control (fuels being combustible vegetative material).",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [2, 5, 6]}]
+  },
+  {
+    "type": "single",
+    "question": "Which federal agencies are responsible for most hazardous fuels mitigation on federal lands?",
+    "expected_answer": "Five wildland fire management agencies in two departments: the Forest Service (USDA) and BLM, NPS, FWS and BIA (Department of the Interior).",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [2, 5]}]
+  },
+  {
+    "type": "multi",
+    "question": "What are the disadvantages of using fire to reduce hazardous fuels?",
+    "expected_answer": "Escaped fires risk life and property and become wildfires; legal requirements; variable, unpredictable costs; limited by weather, burn windows and qualified personnel; smoke is a health hazard; fire is an imprecise tool; effects fade over time and are weaker in extreme fire weather.",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [13, 15, 16, 17]}]
+  },
+  {
+    "type": "multi",
+    "question": "What are the advantages and the disadvantages of mechanical fuel treatments?",
+    "expected_answer": "Advantages: can reduce future fire severity, precise manipulation of fuels, usable where fire is too risky, costs can be offset by selling forest products. Disadvantages: not effective alone without fire or surface fuel removal, heavy equipment can cause erosion and soil compaction, needs physical access, costs are variable and usually higher than prescribed fire, does not replace fire's ecological roles, effects decrease with time.",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [18, 19]}]
+  },
+  {
+    "type": "single",
+    "question": "According to the EPA indicator, since when has the area burned by wildfires each year appeared to increase?",
+    "expected_answer": "Since the 1980s.",
+    "sources": [{"document": "epa-climate-indicators-wildfires-2016.pdf", "pages": [2]}]
+  },
+  {
+    "type": "single",
+    "question": "How did climate drivers change the forest area burned in the western United States during 1984-2015?",
+    "expected_answer": "They approximately doubled it.",
+    "sources": [{"document": "crs-climate-change-wildfires-2023.docx", "pages": [2]}]
+  },
+  {
+    "type": "cross",
+    "question": "How does the annual acreage burned since 2000 compare with the 1990s, and what trend in burned area does the EPA indicator report since the 1980s?",
+    "expected_answer": "Since 2000 the annual average (7.0 million acres) is more than double the 1990s average (3.3 million acres); EPA says the area burned each year appears to have increased since the 1980s.",
+    "sources": [
+      {"document": "crs-wildfire-statistics-2023.pdf", "pages": [1]},
+      {"document": "epa-climate-indicators-wildfires-2016.pdf", "pages": [2]}
+    ]
+  },
+  {
+    "type": "cross",
+    "question": "What do the EPA indicator and the CRS climate report say about how climate change affects wildfires?",
+    "expected_answer": "EPA: climate change threatens to increase the frequency, extent and severity of fires through higher temperatures and drought. CRS: warming, drought and atmospheric drying have increased wildfire risk and burned area in the West; attribution studies find climate drivers doubled western forest area burned.",
+    "sources": [
+      {"document": "epa-climate-indicators-wildfires-2016.pdf", "pages": [1, 2, 7]},
+      {"document": "crs-climate-change-wildfires-2023.docx", "pages": [1, 2, 3]}
+    ]
+  },
+  {
+    "type": "none",
+    "question": "How many wildfires occurred in Canada in 2023?",
+    "expected_answer": "Not in the documents.",
+    "sources": []
+  },
+  {
+    "type": "none",
+    "question": "What is the boiling point of water at sea level?",
+    "expected_answer": "Not in the documents.",
+    "sources": []
+  }
+]
