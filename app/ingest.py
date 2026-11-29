@@ -87,7 +87,7 @@ def read_pages(pdf_path: Path) -> list[str]:
 
 
 def block_key(block: str) -> str:
-    return re.sub(r"\d+", "", block).strip()
+    return re.sub(r"\d+", "", block).strip() or re.sub(r"\d+", "#", block)
 
 
 def repeated_blocks(pages: list[list[str]]) -> set[str]:
