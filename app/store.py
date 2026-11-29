@@ -82,11 +82,15 @@ class Store:
         # 1. keeping only selected documents
         # 2. computing similarity scores (embeddings) and keyword scores (BM25), fused by rank
         # 3. returning top-k best matches
-        rows = [row for row, (doc_id, _) in enumerate(self.chunk_refs) if doc_ids is None or doc_id in doc_ids]
-        if not rows:
+        if not self.chunk_refs:
             return []
-        vector_scores = self.embeddings[rows] @ embed([question])[0]
-        keyword_scores = self.keyword_index.get_scores(tokenize(question))[rows]
+        query_vector = embed([question])[0]
+        with self.lock:
+            rows = [row for row, (doc_id, _) in enumerate(self.chunk_refs) if doc_ids is None or doc_id in doc_ids]
+            if not rows:
+                return []
+            vector_scores = self.embeddings[rows] @ query_vector
+            keyword_scores = self.keyword_index.get_scores(tokenize(question))[rows]
         fused = rrf(vector_scores) + rrf(keyword_scores)
         best = np.argsort(-fused)[:k]
         return [self.chunk_refs[rows[i]] for i in best]

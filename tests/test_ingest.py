@@ -61,6 +61,18 @@ def test_repeated_headers_and_footers_are_removed(tmp_path):
     assert all(body in text for body in bodies)
 
 
+def test_number_only_rows_are_kept_while_page_numbers_repeat(tmp_path):
+    pages = [
+        ["Acres burned by year.", "2018 2019 2020 2021 2022", "1"],
+        ["Lightning starts most fires.", "Drought makes forests easier to burn.", "2"],
+        ["Crews build fire lines.", "Smoke can harm health.", "3"],
+    ]
+    path = make_pdf(tmp_path / "table.pdf", pages, line_gap=300)
+    words = " ".join(s.text for s in load_document(path).sentences).split()
+    assert "2018 2019 2020 2021 2022" in " ".join(words)
+    assert not {"1", "2", "3"} & set(words)
+
+
 def test_chunks_are_consecutive_sentences_covering_all():
     doc = load_document(DOCS / "crs-hazardous-fuels-wildfire-mitigation-2025.pdf")
     covered = set()
