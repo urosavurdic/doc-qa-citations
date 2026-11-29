@@ -11,7 +11,7 @@ from rank_bm25 import BM25Okapi
 from app.config import EMBEDDING_MODEL, TOP_K
 from app.ingest import Document, Sentence
 
-BATCH_SIZE = 256
+BATCH_SIZE = 100
 RRF_K = 60
 
 
