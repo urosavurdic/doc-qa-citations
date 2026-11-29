@@ -1,5 +1,5 @@
 from app.ingest import Document, Sentence
-from app.qa import Answer, AnswerPart, build_answer, build_context
+from app.qa import Answer, AnswerPart, build_answer, build_context, format_history
 from app.store import Store
 
 
@@ -69,3 +69,9 @@ def test_answer_without_valid_citations_is_not_found(tmp_path):
     result = build_answer(store, parsed, labels)
     assert not result["found_in_documents"]
     assert result["citations"] == []
+
+
+def test_history_is_formatted_for_the_prompts():
+    assert format_history([]) == ""
+    turn = {"question": "How many acres burned?", "answer": "7.6 million acres."}
+    assert format_history([turn]) == "Conversation so far:\nUser: How many acres burned?\nAssistant: 7.6 million acres.\n\n"

@@ -1,8 +1,8 @@
 from openai import OpenAI
 from pydantic import BaseModel
 
-from app.config import CHAT_MODEL
-from app.prompts import ANSWER_PROMPT
+from app.config import CHAT_MODEL, MAX_HISTORY_TURNS
+from app.prompts import ANSWER_PROMPT, REWRITE_PROMPT
 from app.store import Store
 
 
@@ -16,24 +16,45 @@ class Answer(BaseModel):
     parts: list[AnswerPart]
 
 
-def ask(store: Store, question: str, doc_ids: list[int] | None = None) -> dict:
-    # retrieves sentences, forms the question prompt and returns the cited answer
-    hits = store.search(question, doc_ids)
-    if not hits:
-        return {"found_in_documents": False, "parts": [], "citations": []}
-    context, labels = build_context(store, hits)
-    response = OpenAI().chat.completions.parse(
+def ask(store: Store, question: str, doc_ids: list[int] | None = None, history: list[dict] | None = None) -> dict:
+    # rewrites the question into a search query, retrieves sentences, forms the question prompt and returns the cited answer
+    history = (history or [])[-MAX_HISTORY_TURNS:]
+    query = rewrite_query(question, history)
+    hits = store.search(query, doc_ids)
+    result = {"found_in_documents": False, "parts": [], "citations": []}
+    if hits:
+        context, labels = build_context(store, hits)
+        response = OpenAI().chat.completions.parse(
+            model=CHAT_MODEL,
+            messages=[
+                {"role": "system", "content": ANSWER_PROMPT},
+                {"role": "user", "content": f"{format_history(history)}Sentences:\n{context}\n\nQuestion: {question}"},
+            ],
+            response_format=Answer,
+        )
+        parsed = response.choices[0].message.parsed
+        if parsed is not None:
+            result = build_answer(store, parsed, labels)
+    result["search_query"] = query
+    return result
+
+
+def format_history(history: list[dict]) -> str:
+    if not history:
+        return ""
+    turns = "\n".join(f"User: {turn['question']}\nAssistant: {turn['answer']}" for turn in history)
+    return f"Conversation so far:\n{turns}\n\n"
+
+
+def rewrite_query(question: str, history: list[dict]) -> str:
+    response = OpenAI().chat.completions.create(
         model=CHAT_MODEL,
         messages=[
-            {"role": "system", "content": ANSWER_PROMPT},
-            {"role": "user", "content": f"Sentences:\n{context}\n\nQuestion: {question}"},
+            {"role": "system", "content": REWRITE_PROMPT},
+            {"role": "user", "content": f"{format_history(history)}Latest message: {question}"},
         ],
-        response_format=Answer,
     )
-    parsed = response.choices[0].message.parsed
-    if parsed is None:
-        return {"found_in_documents": False, "parts": [], "citations": []}
-    return build_answer(store, parsed, labels)
+    return (response.choices[0].message.content or "").strip() or question
 
 
 def build_context(store: Store, hits: list[tuple[int, int]]) -> tuple[str, dict[str, tuple[int, int]]]:
