@@ -51,11 +51,11 @@ def load_document(path: Path) -> Document:
         with tempfile.TemporaryDirectory() as tmp:
             pages = read_pages(docx_to_pdf(path, Path(tmp)))
     else:
-        raise ValueError(f"Unsupported file type: {path.name}")
+        raise ValueError("unsupported file type (use PDF or DOCX)")
 
     text, page_starts = join_pages(pages)
     if not text.strip():
-        raise ValueError(f"No extractable text in {path.name} (scanned PDF?)")
+        raise ValueError("no extractable text (scanned PDF?)")
 
     sentences, sentence_starts = split_sentences(text, page_starts)
     chunks = []
@@ -70,7 +70,11 @@ def load_document(path: Path) -> Document:
 
 
 def read_pages(pdf_path: Path) -> list[str]:
-    with pymupdf.open(pdf_path) as pdf:
+    try:
+        pdf = pymupdf.open(pdf_path)
+    except RuntimeError as error:
+        raise ValueError("cannot be opened as a PDF") from error
+    with pdf:
         pages = [
             [" ".join(block[4].split()) for block in page.get_text("blocks", sort=True, flags=BLOCK_FLAGS)]
             for page in pdf
@@ -139,8 +143,8 @@ def docx_to_pdf(docx_path: Path, out_dir: Path) -> Path:
         with SOFFICE_LOCK:
             subprocess.run(command, check=True, capture_output=True, timeout=120)
     except (OSError, subprocess.SubprocessError) as error:
-        raise RuntimeError(f"LibreOffice could not convert {docx_path.name} (check SOFFICE_PATH)") from error
+        raise RuntimeError("LibreOffice could not convert it (check SOFFICE_PATH)") from error
     pdf_path = out_dir / f"{docx_path.stem}.pdf"
     if not pdf_path.exists():
-        raise RuntimeError(f"LibreOffice could not convert {docx_path.name}")
+        raise RuntimeError("LibreOffice could not convert it")
     return pdf_path
