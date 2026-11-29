@@ -38,11 +38,13 @@
   <div class="composer">
     <textarea id="question" rows="3" placeholder="e.g. How many acres burned in 2022? (Enter to send, Shift+Enter for a new line)"></textarea>
     <button id="ask">Ask</button>
+    <button id="new-chat">New chat</button>
   </div>
 </section>
 
 <script>
 const $ = (id) => document.getElementById(id);
+let turns = [];
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -128,23 +130,31 @@ async function ask() {
   }
   $("question").value = "";
   $("ask").disabled = true;
+  $("new-chat").disabled = true;
   try {
     const result = await request("/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, document_ids: ids }),
+      body: JSON.stringify({ question, document_ids: ids, history: turns }),
     });
     status.remove();
+    block.append(el("p", `Searched for: ${result.search_query}`, "muted"));
     addAnswer(block, result);
+    turns.push({ question, answer: result.parts.map((part) => part.text).join(" ") });
   } catch (error) {
     status.textContent = error.message;
     status.className = "error";
   }
   $("ask").disabled = false;
+  $("new-chat").disabled = false;
   block.scrollIntoView();
 }
 
 $("ask").onclick = ask;
+$("new-chat").onclick = () => {
+  turns = [];
+  $("chat").replaceChildren();
+};
 $("question").addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
