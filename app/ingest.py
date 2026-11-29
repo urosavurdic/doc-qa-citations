@@ -38,6 +38,10 @@ class Document:
     sentences: list[Sentence]
     chunks: list[list[int]]
 
+    def chunk_text(self, chunk_id: int) -> str:
+        # rebuilds sentences -> text
+        return " ".join(self.sentences[i].text for i in self.chunks[chunk_id])
+
 
 def load_document(path: Path) -> Document:
     suffix = path.suffix.lower()
@@ -120,6 +124,7 @@ def split_sentences(text: str, page_starts: list[int]) -> tuple[list[Sentence], 
 
 
 def docx_to_pdf(docx_path: Path, out_dir: Path) -> Path:
+    # docx -> pdf via LibreOffice: pdf stores page numbers
     command = [
         SOFFICE_PATH,
         f"-env:UserInstallation={SOFFICE_PROFILE.as_uri()}",
