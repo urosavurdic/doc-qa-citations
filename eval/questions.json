@@ -66,6 +66,36 @@
     ]
   },
   {
+    "type": "exact",
+    "question": "Which historic building did the Dragon Bravo fire destroy, and how many acres did it burn?",
+    "expected_answer": "The historic Grand Canyon Lodge; more than 145,500 acres (Arizona, 2025).",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [16]}]
+  },
+  {
+    "type": "exact",
+    "question": "Which prescribed fire escaped and merged with the Calf Canyon fire?",
+    "expected_answer": "The Hermits Peak prescribed fire.",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [15]}]
+  },
+  {
+    "type": "exact",
+    "question": "How many structures were burned in wildfires in 2022, and where did most of the damage occur?",
+    "expected_answer": "Over 2,700 structures; most of the damage was in California.",
+    "sources": [{"document": "crs-wildfire-statistics-2023.pdf", "pages": [2]}]
+  },
+  {
+    "type": "id",
+    "question": "What is CRS Report R47563 about?",
+    "expected_answer": "Tribal co-management of federal lands: an overview and selected issues for Congress (by Mariel J. Murray).",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [27]}]
+  },
+  {
+    "type": "id",
+    "question": "What is CRS In Focus IF11658 about?",
+    "expected_answer": "The Good Neighbor Authority on federal lands.",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [27]}]
+  },
+  {
     "type": "none",
     "question": "How many wildfires occurred in Canada in 2023?",
     "expected_answer": "Not in the documents.",
