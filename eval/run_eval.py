@@ -12,7 +12,8 @@ from app.store import Store
 
 EVAL_DIR = Path(__file__).parent
 DATA_DIR = EVAL_DIR.parent / "data" / "eval"
-ROW = "{:>2}  {:6}  {:>9}  {:>6}  {:>9}  {:>8}  {:>4}  {:>4}"
+ROW = "{:>2}  {:6}  {:>9}  {:>4}  {:>6}  {:>9}  {:>8}  {:>4}  {:>4}"
+METRICS = ("retrieval", "mrr", "recall", "precision")
 
 
 def build_store() -> Store:
@@ -26,13 +27,13 @@ def build_store() -> Store:
     return store
 
 
-def retrieved_pages(store: Store, question: str) -> set[tuple[str, int]]:
-    # returns ALL the pages of the chunks that search found
-    pages = set()
+def retrieved_chunks(store: Store, question: str) -> list[set[tuple[str, int]]]:
+    # returns ALL the pages of each chunk that search found, best match first
+    chunks = []
     for doc_id, chunk_id in store.search(question):
         doc = store.documents[doc_id]
-        pages.update((doc.name, doc.sentences[i].page) for i in doc.chunks[chunk_id])
-    return pages
+        chunks.append({(doc.name, doc.sentences[i].page) for i in doc.chunks[chunk_id]})
+    return chunks
 
 
 def evaluate(store: Store, item: dict) -> dict:
@@ -51,8 +52,11 @@ def evaluate(store: Store, item: dict) -> dict:
     if item["sources"]:
         accepted = [{(s["document"], page) for page in s["pages"]} for s in item["sources"]]
         expected = set().union(*accepted)
-        retrieved = retrieved_pages(store, item["question"])
+        chunks = retrieved_chunks(store, item["question"])
+        retrieved = set().union(*chunks)
+        hits = [rank for rank, pages in enumerate(chunks, 1) if pages & expected]
         scores["retrieval"] = mean(bool(a & retrieved) for a in accepted)
+        scores["mrr"] = 1 / hits[0] if hits else 0.0
         scores["recall"] = mean(bool(a & cited) for a in accepted)
         scores["precision"] = mean(c in expected for c in cited) if cited else 0.0
     return scores
@@ -64,15 +68,15 @@ def main():
     questions = json.loads((EVAL_DIR / "questions.json").read_text(encoding="utf-8"))
     rows = [evaluate(store, item) for item in questions]
 
-    print(ROW.format("#", "type", "retrieval", "recall", "precision", "found ok", "leak", "sec"))
+    print(ROW.format("#", "type", *METRICS, "found ok", "leak", "sec"))
     for n, (item, row) in enumerate(zip(questions, rows), 1):
-        metrics = [f"{row[k]:.2f}" if item["sources"] else "-" for k in ("retrieval", "recall", "precision")]
+        metrics = [f"{row[k]:.2f}" if item["sources"] else "-" for k in METRICS]
         leak = "yes" if row["leaked_ids"] else "no"
         print(ROW.format(n, item["type"], *metrics, str(row["found_correct"]), leak, f"{row['seconds']:.1f}"))
 
     answerable = [row for item, row in zip(questions, rows) if item["sources"]]
     print("\nAverages over answerable questions:")
-    for key in ("retrieval", "recall", "precision"):
+    for key in METRICS:
         print(f"  {key:10} {mean(row[key] for row in answerable):.2f}")
     print(f"  found ok   {sum(row['found_correct'] for row in rows)}/{len(rows)}")
     print(f"  leaked IDs {sum(row['leaked_ids'] for row in rows)}/{len(rows)}")
