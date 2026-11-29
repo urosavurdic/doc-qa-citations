@@ -41,11 +41,11 @@
 - **Set:** 23 questions on 4 public-domain US government documents (wildfires): single-source, multi-place, cross-document, exact-term, identifier, follow-up, long rambling messages, and 2 unanswerable. Set is written by AI with author verification, no held-out set, 2-3 runs per comparison; differences under ~0.05 are not significant.
 - **Metrics** and OpenAI results:
   - retrieval (expected page among the retrieved chunks): 1.00
-  - MRR (rank of the first relevant chunk): ~0.92
-  - citation recall and precision (page level): r = 1.00, p = 0.93–1.00
+  - MRR (rank of the first relevant chunk): 0.94
+  - citation recall and precision (page level): r = 1.00, p = 0.95–0.96
   - correct "not found" handling: 23/23
   - leaked IDs: 0
-  - judge (first version, OpenAI) (support and completeness): s = 1.00, c = 0.85–0.87 - Incomplete answers are mostly long lists
+  - judge (gpt-5.5, 2 runs on the final code): s = 0.94–0.98, c = 0.85–0.89 - incomplete answers are mostly long lists, the judge also catches claims whose quote doesn't fully support them, which page-level precision can't see
 - **Measured decisions**:
   - hybrid search: retrieval 0.93 → 1.00 (an identifier question was missed by vector search alone)
   - query rewriting: MRR 0.82 → 0.92, follow-ups 0.67 → 1.00
