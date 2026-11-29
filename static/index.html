@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Q&amp;A</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
+  section { border-top: 1px solid #ddd; padding: 1rem 0; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  button { font: inherit; padding: 0.3rem 1rem; }
+  .composer { position: sticky; bottom: 0; background: #fff; padding: 0.5rem 0 1rem; }
+  .error { color: #b00020; }
+  .muted { color: #666; }
+  .question { font-weight: 600; margin-top: 1.5rem; }
+  .citations { font-size: 0.9rem; border-left: 3px solid #ccc; padding-left: 0.8rem; }
+  sup { color: #0055aa; }
+</style>
+</head>
+<body>
+<h1>Document Q&amp;A</h1>
+
+<section>
+  <h2>1. Upload documents</h2>
+  <input type="file" id="files" multiple accept=".pdf,.docx">
+  <button id="upload">Upload</button>
+  <p id="upload-status" class="muted"></p>
+</section>
+
+<section>
+  <h2>2. Choose documents</h2>
+  <div id="documents"></div>
+</section>
+
+<section>
+  <h2>3. Ask questions</h2>
+  <div id="chat"></div>
+  <div class="composer">
+    <textarea id="question" rows="3" placeholder="e.g. How many acres burned in 2022? (Enter to send, Shift+Enter for a new line)"></textarea>
+    <button id="ask">Ask</button>
+  </div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function showDocuments(documents) {
+  const box = $("documents");
+  const unchecked = Array.from(box.querySelectorAll("input:not(:checked)"), (input) => input.value);
+  box.replaceChildren();
+  if (!documents.length) box.append(el("span", "No documents yet.", "muted"));
+  for (const doc of documents) {
+    const label = el("label");
+    const checkbox = el("input");
+    checkbox.type = "checkbox";
+    checkbox.value = doc.id;
+    checkbox.checked = !unchecked.includes(String(doc.id));
+    label.append(checkbox, ` ${doc.name} (${doc.pages} ${doc.pages === 1 ? "page" : "pages"})`);
+    box.append(label, el("br"));
+  }
+}
+
+function addAnswer(block, result) {
+  for (const part of result.parts) {
+    const line = el("p", part.text);
+    if (part.citations.length) line.append(el("sup", " " + part.citations.map((n) => `[${n}]`).join("")));
+    block.append(line);
+  }
+  if (!result.found_in_documents) block.append(el("p", "No supporting text was found in the selected documents.", "muted"));
+  if (result.citations.length) {
+    const list = el("div", "", "citations");
+    for (const c of result.citations) {
+      list.append(el("p", `[${c.id}] ${c.document}, page ${c.page}: “${c.quote}”`));
+    }
+    block.append(list);
+  }
+}
+
+async function request(url, options) {
+  const response = await fetch(url, options);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || response.statusText);
+  return body;
+}
+
+$("upload").onclick = async () => {
+  const files = $("files").files;
+  if (!files.length) return;
+  const form = new FormData();
+  for (const file of files) form.append("files", file);
+  const status = $("upload-status");
+  $("upload").disabled = true;
+  status.className = "muted";
+  status.textContent = "Reading and indexing…";
+  try {
+    const result = await request("/documents", { method: "POST", body: form });
+    showDocuments(result.documents);
+    status.textContent = result.errors.length ? result.errors.join(" | ") : "Done.";
+    status.className = result.errors.length ? "error" : "muted";
+    $("files").value = "";
+  } catch (error) {
+    status.textContent = error.message;
+    status.className = "error";
+  }
+  $("upload").disabled = false;
+};
+
+async function ask() {
+  const question = $("question").value.trim();
+  if (!question || $("ask").disabled) return;
+  const ids = Array.from(document.querySelectorAll("#documents input:checked"), (input) => Number(input.value));
+  const block = el("div");
+  const status = el("p", "Thinking…", "muted");
+  block.append(el("p", question, "question"), status);
+  $("chat").append(block);
+  block.scrollIntoView();
+  if (!ids.length) {
+    status.textContent = "Select at least one document.";
+    status.className = "error";
+    return;
+  }
+  $("question").value = "";
+  $("ask").disabled = true;
+  try {
+    const result = await request("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, document_ids: ids }),
+    });
+    status.remove();
+    addAnswer(block, result);
+  } catch (error) {
+    status.textContent = error.message;
+    status.className = "error";
+  }
+  $("ask").disabled = false;
+  block.scrollIntoView();
+}
+
+$("ask").onclick = ask;
+$("question").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    ask();
+  }
+});
+
+request("/documents")
+  .then(showDocuments)
+  .catch((error) => $("documents").append(el("span", error.message, "error")));
+</script>
+</body>
+</html>
