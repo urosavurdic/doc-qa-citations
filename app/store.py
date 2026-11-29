@@ -29,7 +29,7 @@ class Store:
         self.embeddings_path = data_dir / "embeddings.npy"
         self.lock = threading.Lock()
         self.documents: list[Document] = []
-        self.chunk_refs: list[tuple[int, int]] = []
+        self.chunk_refs: list[tuple[int, int]] = []  # row i of the matrix belongs to (doc_id, chunk_id)
         self.embeddings = np.zeros((0, 0), dtype=np.float32)
         # loads if model matches
         if self.index_path.exists() and self.embeddings_path.exists():

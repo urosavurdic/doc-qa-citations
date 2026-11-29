@@ -6,6 +6,7 @@ dependencies = [
     "chonkie==1.7.0",
     "numpy>=2.4.6",
     "openai>=3.60.0",
+    "pydantic>=2.14.4",
     "pymupdf>=1.28.2,<2",
     "python-dotenv>=1.2.4",
 ]
