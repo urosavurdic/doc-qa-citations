@@ -5,8 +5,14 @@ import sys
 import time
 from pathlib import Path
 from statistics import mean
+from typing import Literal
 
+from openai import OpenAI
+from pydantic import BaseModel
+
+from app.config import JUDGE_MODEL
 from app.ingest import load_document
+from app.prompts import JUDGE_PROMPT
 from app.qa import ask
 from app.store import Store
 
@@ -14,6 +20,14 @@ EVAL_DIR = Path(__file__).parent
 DATA_DIR = EVAL_DIR.parent / "data" / "eval"
 ROW = "{:>2}  {:8}  {:>9}  {:>4}  {:>6}  {:>9}  {:>8}  {:>4}  {:>4}"
 METRICS = ("retrieval", "mrr", "recall", "precision")
+GRADES = {"yes": 1.0, "partial": 0.5, "no": 0.0}
+Grade = Literal["yes", "partial", "no"]
+
+
+class Verdict(BaseModel):
+    support: list[Grade]
+    completeness: Grade
+    reason: str
 
 
 def build_store() -> Store:
@@ -62,6 +76,40 @@ def evaluate(store: Store, item: dict) -> dict:
     return scores
 
 
+def judge(item: dict, result: dict) -> dict:
+    quotes = {c["id"]: f"[{c['document']} p.{c['page']}] {c['quote']}" for c in result["citations"]}
+    lines = []
+    for n, part in enumerate(result["parts"], 1):
+        cited = " | ".join(quotes[i] for i in part["citations"]) or "none"
+        lines.append(f"{n}. {part['text']}\n   Quotes: {cited}")
+    parts = "\n".join(lines) or "none"
+    response = OpenAI().chat.completions.parse(
+        model=JUDGE_MODEL,
+        messages=[
+            {"role": "system", "content": JUDGE_PROMPT},
+            {
+                "role": "user",
+                "content": f"Question: {item['question']}\nExpected answer: {item['expected_answer']}\n\nAnswer parts:\n{parts}",
+            },
+        ],
+        response_format=Verdict,
+    )
+    verdict = response.choices[0].message.parsed
+    if verdict is None:
+        return {"support": None, "completeness": None, "reason": "the judge refused"}
+    grades = [GRADES[grade] for grade in verdict.support]
+    return {
+        "support": mean(grades) if grades and len(grades) == len(result["parts"]) else None,
+        "completeness": GRADES[verdict.completeness],
+        "reason": verdict.reason,
+    }
+
+
+def average(values: list) -> str:
+    values = [v for v in values if v is not None]
+    return f"{mean(values):.2f}" if values else "-"
+
+
 def main():
     # runs the evaluation on the questions in questions.json and prints a summary of the results
     store = build_store()
@@ -89,6 +137,16 @@ def main():
                 print(f"   - {part['text']} {part['citations']}")
             for c in row["result"]["citations"]:
                 print(f"     [{c['id']}] {c['document']} p.{c['page']}: {c['quote'][:120]}")
+
+    if "--judge" in sys.argv:
+        verdicts = [judge(item, row["result"]) for item, row in zip(questions, rows)]
+        print(f"\nJudge ({JUDGE_MODEL}):")
+        print(f"{'#':>2}  {'support':>7}  {'complete':>8}  reason")
+        for n, verdict in enumerate(verdicts, 1):
+            support, complete = average([verdict["support"]]), average([verdict["completeness"]])
+            print(f"{n:>2}  {support:>7}  {complete:>8}  {verdict['reason']}")
+        print(f"  support      {average([v['support'] for v in verdicts])}")
+        print(f"  completeness {average([v['completeness'] for v in verdicts])}")
 
 
 if __name__ == "__main__":

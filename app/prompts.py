@@ -16,3 +16,9 @@ REWRITE_PROMPT = """You turn the user's latest message into one short, standalon
 - Keep names, numbers, dates and identifiers exactly as written.
 - If the message asks several things, include all of them.
 - Return only the query."""
+
+JUDGE_PROMPT = """You grade answers from a document question-answering system.
+- For each numbered answer part, judge whether its quotes support it: "yes" (fully), "partial" (only some of it) or "no". A part without quotes is "yes" only if it just says the documents do not contain the answer; otherwise "no".
+- Judge support only from the quotes, never from the expected answer or your own knowledge.
+- Then compare the whole answer with the expected answer and judge completeness: "yes" (covers the key points), "partial" (covers some) or "no" (misses or contradicts them). Extra correct details do not lower completeness.
+- Return one verdict per answer part, in order, and a one-sentence reason."""
