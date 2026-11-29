@@ -56,6 +56,12 @@ def build_context(store: Store, hits: list[tuple[int, int]]) -> tuple[str, dict[
 
 def build_answer(store: Store, parsed: Answer, labels: dict[str, tuple[int, int]]) -> dict:
     # resolves sentence ID inconsistencies, merges neighbouring sentences and numbers the citations
+    if not parsed.found_in_documents:
+        return {
+            "found_in_documents": False,
+            "parts": [{"text": part.text, "citations": []} for part in parsed.parts],
+            "citations": [],
+        }
     numbers = {}
     citations = []
     parts = []
@@ -82,8 +88,7 @@ def build_answer(store: Store, parsed: Answer, labels: dict[str, tuple[int, int]
                 )
             part_numbers.append(numbers[key])
         parts.append({"text": part.text, "citations": part_numbers})
-    found = parsed.found_in_documents and bool(citations)
-    return {"found_in_documents": found, "parts": parts, "citations": citations}
+    return {"found_in_documents": bool(citations), "parts": parts, "citations": citations}
 
 
 def merge_adjacent(refs: list[tuple[int, int]]) -> list[list[tuple[int, int]]]:
