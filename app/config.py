@@ -1,6 +1,13 @@
 import os
 import shutil
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+TOP_K = 8
+
 SOFFICE_PATH = (
     os.getenv("SOFFICE_PATH")
     or shutil.which("soffice")
