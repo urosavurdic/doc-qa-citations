@@ -96,6 +96,54 @@
     "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [27]}]
   },
   {
+    "type": "followup",
+    "history": [{"question": "How many wildfires occurred in 2022, and how many acres did they burn?", "answer": "In 2022, 68,988 wildfires burned 7.6 million acres."}],
+    "question": "How much of that acreage was on federal lands?",
+    "expected_answer": "52% (4.0 million acres).",
+    "sources": [{"document": "crs-wildfire-statistics-2023.pdf", "pages": [2]}]
+  },
+  {
+    "type": "followup",
+    "history": [{"question": "What are the disadvantages of using fire to reduce hazardous fuels?", "answer": "Escaped fires can threaten life and property, smoke is a health hazard, and costs are hard to predict."}],
+    "question": "And what about mechanical treatments?",
+    "expected_answer": "Not effective alone without fire or surface fuel removal, heavy equipment can cause erosion and soil compaction, needs physical access, usually costlier than prescribed fire, does not replace fire's ecological roles, effects decrease with time.",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [18, 19]}]
+  },
+  {
+    "type": "followup",
+    "history": [{"question": "What was the Dragon Bravo fire?", "answer": "A 2025 wildfire in Arizona that burned more than 145,500 acres."}],
+    "question": "Which historic building did it destroy?",
+    "expected_answer": "The historic Grand Canyon Lodge.",
+    "sources": [{"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [16]}]
+  },
+  {
+    "type": "long",
+    "question": "I'm putting together notes for a community meeting about whether our county should allow more controlled burns. Some neighbours are worried about smoke and fires getting out of control, others say burning is cheaper than sending in machines. I don't need an essay, I mostly want to understand, based on this report, what the real downsides of using fire are and whether it is actually cheaper than mechanical thinning.",
+    "expected_answer": "Downsides: escape risk to life and property, smoke health hazard, legal requirements, unpredictable costs, limited burn windows. Cost: mechanical treatments tend to be more costly than prescribed fire.",
+    "sources": [
+      {"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [13, 15, 16, 17]},
+      {"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [13, 19]}
+    ]
+  },
+  {
+    "type": "long",
+    "question": "I keep hearing that wildfires are getting worse and honestly I'm not sure if that's just the news or if there's real data behind it. My uncle says it's all about forest management, my teacher says it's the climate, and I don't know who to believe. Can you tell me what the documents actually say about whether the burned area has increased and what role climate change plays?",
+    "expected_answer": "EPA: area burned each year appears to have increased since the 1980s. CRS: climate change-driven warming, drought and drying increased wildfire risk and burned area in the West; attribution studies find climate drivers doubled western forest area burned.",
+    "sources": [
+      {"document": "epa-climate-indicators-wildfires-2016.pdf", "pages": [1, 2, 7]},
+      {"document": "crs-climate-change-wildfires-2023.docx", "pages": [1, 2, 3]}
+    ]
+  },
+  {
+    "type": "long",
+    "question": "So my manager asked me to brief the team on who is responsible for wildfire prevention on federal land and I'm a bit lost in these reports. Who actually does the hazardous fuels work on federal lands, which agencies exactly, and how much of the land that burned in 2022 was federal anyway? Sorry if this is a bit messy.",
+    "expected_answer": "Five wildland fire management agencies: the Forest Service (USDA) and BLM, NPS, FWS and BIA (Interior). In 2022, 52% of the acreage burned was on federal lands.",
+    "sources": [
+      {"document": "crs-hazardous-fuels-wildfire-mitigation-2025.pdf", "pages": [2, 5]},
+      {"document": "crs-wildfire-statistics-2023.pdf", "pages": [2]}
+    ]
+  },
+  {
     "type": "none",
     "question": "How many wildfires occurred in Canada in 2023?",
     "expected_answer": "Not in the documents.",

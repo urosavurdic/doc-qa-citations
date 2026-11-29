@@ -22,8 +22,14 @@ def pdf_bytes(text: str) -> bytes:
 def test_page_and_ask_return_results(client, monkeypatch):
     assert "Document Q&amp;A" in client.get("/").text
     answer = {"found_in_documents": False, "parts": [], "citations": []}
-    monkeypatch.setattr(main, "ask", lambda store, question, doc_ids: answer)
-    assert client.post("/ask", json={"question": "How many acres burned?"}).json() == answer
+    sent = [{"question": "How many acres burned?", "answer": "7.6 million acres."}]
+
+    def fake_ask(store, question, doc_ids, history):
+        assert history == sent
+        return answer
+
+    monkeypatch.setattr(main, "ask", fake_ask)
+    assert client.post("/ask", json={"question": "And then?", "history": sent}).json() == answer
 
 
 def test_upload_lists_documents_and_reports_bad_files(client):

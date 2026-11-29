@@ -12,7 +12,7 @@ from app.store import Store
 
 EVAL_DIR = Path(__file__).parent
 DATA_DIR = EVAL_DIR.parent / "data" / "eval"
-ROW = "{:>2}  {:6}  {:>9}  {:>4}  {:>6}  {:>9}  {:>8}  {:>4}  {:>4}"
+ROW = "{:>2}  {:8}  {:>9}  {:>4}  {:>6}  {:>9}  {:>8}  {:>4}  {:>4}"
 METRICS = ("retrieval", "mrr", "recall", "precision")
 
 
@@ -27,10 +27,10 @@ def build_store() -> Store:
     return store
 
 
-def retrieved_chunks(store: Store, question: str) -> list[set[tuple[str, int]]]:
+def retrieved_chunks(store: Store, query: str) -> list[set[tuple[str, int]]]:
     # returns ALL the pages of each chunk that search found, best match first
     chunks = []
-    for doc_id, chunk_id in store.search(question):
+    for doc_id, chunk_id in store.search(query):
         doc = store.documents[doc_id]
         chunks.append({(doc.name, doc.sentences[i].page) for i in doc.chunks[chunk_id]})
     return chunks
@@ -39,7 +39,7 @@ def retrieved_chunks(store: Store, question: str) -> list[set[tuple[str, int]]]:
 def evaluate(store: Store, item: dict) -> dict:
     # calculates metrics for a single question
     start = time.perf_counter()
-    result = ask(store, item["question"])
+    result = ask(store, item["question"], history=item.get("history"))
     seconds = time.perf_counter() - start
     cited = {(c["document"], c["page"]) for c in result["citations"]}
     text = " ".join(part["text"] for part in result["parts"])
@@ -52,7 +52,7 @@ def evaluate(store: Store, item: dict) -> dict:
     if item["sources"]:
         accepted = [{(s["document"], page) for page in s["pages"]} for s in item["sources"]]
         expected = set().union(*accepted)
-        chunks = retrieved_chunks(store, item["question"])
+        chunks = retrieved_chunks(store, result["search_query"])
         retrieved = set().union(*chunks)
         hits = [rank for rank, pages in enumerate(chunks, 1) if pages & expected]
         scores["retrieval"] = mean(bool(a & retrieved) for a in accepted)
@@ -83,7 +83,8 @@ def main():
 
     if "--answers" in sys.argv:
         for n, (item, row) in enumerate(zip(questions, rows), 1):
-            print(f"\n{n}. {item['question']}\n   expected: {item['expected_answer']}")
+            print(f"\n{n}. {item['question']}\n   searched: {row['result']['search_query']}")
+            print(f"   expected: {item['expected_answer']}")
             for part in row["result"]["parts"]:
                 print(f"   - {part['text']} {part['citations']}")
             for c in row["result"]["citations"]:

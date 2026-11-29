@@ -17,9 +17,15 @@ app = FastAPI(title="Document Q&A")
 store = Store(DATA_DIR)
 
 
+class Turn(BaseModel):
+    question: str
+    answer: str
+
+
 class Question(BaseModel):
     question: str
     document_ids: list[int] | None = None
+    history: list[Turn] = []
 
 
 @app.get("/")
@@ -58,6 +64,6 @@ def ask_question(body: Question):
     if not body.question.strip():
         raise HTTPException(400, "The question is empty.")
     try:
-        return ask(store, body.question, body.document_ids)
+        return ask(store, body.question, body.document_ids, [turn.model_dump() for turn in body.history])
     except OpenAIError as error:
         raise HTTPException(502, f"The language model request failed: {error}")
